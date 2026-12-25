@@ -1,10 +1,36 @@
 # labeler-desktop
 
 A fast, modern desktop app (+ CLI) for printing text and images to a DYMO
-LetraTag 200B over Bluetooth LE. Private project, not yet licensed for
-distribution.
+LetraTag 200B over Bluetooth LE. It is a personal tool for designing and printing
+labels from a Mac. The repository is public, but no licence has been chosen yet
+(see [Protocol credit](#protocol-credit)).
 
 ## Status
+
+**Paused since 2026-11-08** (status written 2026-12-25). The app and CLI work and were
+verified against a real LT200B; all 15 commits landed between 2026-11-06 and 2026-11-08
+and nothing has been merged since. There are no open issues, no roadmap and no tagged
+release. It is a desktop app, so nothing is deployed anywhere.
+
+Resuming would involve:
+
+- **Choosing a licence** (owner decision). There is no `LICENSE` file and `Cargo.toml`
+  says `UNLICENSED`. Until that is settled, do not tag a release.
+- **Checking that it still builds.** `rust-toolchain.toml` asks for `nightly` with no
+  date, so a build today uses a newer compiler than the one last known to work
+  (2026-11-08). Not built in this pass. Pinning a dated nightly and refreshing
+  `Cargo.lock` are the first things to do.
+- **Having the printer to hand.** The unit tests cover the encoder and renderer only.
+  Anything touching Bluetooth or print output needs a physical LT200B and a person to
+  look at the label, so an agent cannot verify it alone.
+- **Landing one known fix.** A small rounded-corner fix for the font-picker popover
+  (in the `gpui-component` dependency) was made locally on 2026-11-21 and has not been
+  pushed to this repo.
+- **Deciding the scope.** Nothing here states whether more is wanted (other label
+  widths or printer models, barcodes, templates, other platforms, a signed and
+  notarized build) or whether the tool is finished as it stands.
+
+## What works
 
 - `label-core` — pure protocol encoder (checksums, chunking, bit packing). Tested.
 - `label-render` — text/image → 1-bit raster: dithering (threshold, Floyd–Steinberg,
@@ -41,7 +67,9 @@ raster layout) was reverse engineered by the community, documented in
 [alexhorn/lt200b](https://github.com/alexhorn/lt200b) (both AGPL-3.0). This repo is an
 independent reimplementation in Rust; no source code from either project was copied. If
 this is ever distributed publicly, the AGPL-3.0 question for the protocol encoder needs a
-real licensing review first — right now this project is unlicensed/private.
+real licensing review first. As of 2026-12-25 the repository is public on GitHub and that
+review has not been done: no licence is granted, and choosing one is an open decision for
+the owner.
 
 ## Building
 
@@ -49,6 +77,26 @@ real licensing review first — right now this project is unlicensed/private.
 cargo build --workspace
 cargo test --workspace
 ```
+
+Neither command was run when this README was last updated (2026-12-25). No workflow runs
+the tests; the only workflow builds the release binary.
+
+## Releases
+
+`.github/workflows/release.yml` ("Build macOS app") builds `label-desktop` in release mode
+on a GitHub-hosted macOS runner, wraps it with `scripts/make_app_bundle.sh` and zips it as
+`LabelDesktop-macos.zip`.
+
+- Run it by hand (`workflow_dispatch`) to get the zip as a workflow artifact.
+- Push a tag matching `v*.*.*` to also attach the zip to a GitHub Release.
+
+No tag has been pushed, so the Releases page is empty. The one run so far was a manual
+one on 2026-11-08; its artifact expires on 2027-02-06. The build is ad-hoc codesigned and
+not notarized, so macOS reports an unidentified developer: right-click the app and choose
+Open, or run `xattr -dr com.apple.quarantine LabelDesktop.app` after unzipping.
+
+`scripts/make_app_bundle.sh` hardcodes the bundle version `0.1.0` and the bundle id
+`dev.local.<AppName>`; change both there before a real release.
 
 ## macOS: Bluetooth permission
 
